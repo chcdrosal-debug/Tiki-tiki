@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tiki Tiki</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    background-color: #0f0f13;
+    color: #f4f4f6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #18181f;
+    border-bottom: 1px solid #2b2b36;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  /* Custom non-emoji square logo with a music note on top */
+  .logo-square {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #ff2a85, #7928ca);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(255, 42, 133, 0.4);
+  }
+  .logo-square svg {
+    width: 22px;
+    height: 22px;
+    fill: #ffffff;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: #24242e;
+    border-radius: 999px;
+    padding: 6px 14px;
+    width: 100%;
+    max-width: 320px;
+    gap: 8px;
+  }
+  .search-bar input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    outline: none;
+    width: 100%;
+    font-size: 0.95rem;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-emoji {
+    background: #24242e;
+    border: 1px solid #323240;
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .btn-emoji:hover {
+    background: #30303e;
+    transform: translateY(-1px);
+  }
+  .btn-upload {
+    background: linear-gradient(135deg, #ff2a85, #ff6b3d);
+    border: none;
+    font-weight: 600;
+  }
+  .layout {
+    display: flex;
+    flex: 1;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 20px;
+    padding: 20px;
+  }
+  nav.sidebar {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #b4b4c4;
+    background: transparent;
+    border: none;
+    text-align: left;
+  }
+  .nav-item.active, .nav-item:hover {
+    background: #1f1f29;
+    color: #ffffff;
+  }
+  main.feed {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 640px;
+  }
+  .video-card {
+    background: #18181f;
+    border: 1px solid #2b2b36;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .video-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+  }
+  .author-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2b2b38;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+  .video-stage {
+    position: relative;
+    background: #000;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  video, canvas.demo-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .custom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #131318;
+    border-top: 1px solid #24242f;
+    gap: 10px;
+  }
+  .controls-left, .controls-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    background: #23232e;
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .ctrl-btn:hover {
+    background: #323242;
+  }
+  .video-meta {
+    padding: 14px 16px;
+  }
+  .video-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .action-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    background: #23232e;
+    border: 1px solid #30303e;
+    color: #f4f4f6;
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-btn.liked {
+    border-color: #ff2a85;
+    background: rgba(255, 42, 133, 0.16);
+  }
+  .comments-panel {
+    border-top: 1px solid #2b2b36;
+    padding: 14px 16px;
+    background: #14141a;
+  }
+  .comment-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .comment-input-row input {
+    flex: 1;
+    background: #22222c;
+    border: 1px solid #323240;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #fff;
+    outline: none;
+  }
+  .gif-picker {
+    display: none;
+    background: #1e1e27;
+    border: 1px solid #323242;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .gif-picker.open {
+    display: block;
+  }
+  .gif-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gif-option {
+    background: #282834;
+    border: 1px solid #3a3a4a;
+    border-radius: 8px;
+    padding: 6px;
+    cursor: pointer;
+    text-align: center;
+    color: #fff;
+  }
+  .gif-option:hover {
+    border-color: #ff2a85;
+  }
+  .gif-option canvas {
+    width: 100%;
+    height: 64px;
+    border-radius: 6px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .comment-item {
+    background: #1d1d26;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+  }
+  .comment-author {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #a4a4b8;
+    margin-bottom: 4px;
+  }
+  .comment-gif-canvas {
+    width: 140px;
+    height: 84px;
+    border-radius: 8px;
+    margin-top: 6px;
+    display: block;
+  }
+  /* Upload Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: #18181f;
+    border: 1px solid #2f2f3d;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+  }
+  .modal h2 {
+    margin-bottom: 14px;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.88rem;
+    color: #b8b8c8;
+    margin-bottom: 6px;
+  }
+  .form-group input[type="text"],
+  .form-group input[type="file"] {
+    width: 100%;
+    background: #23232e;
+    border: 1px solid #353545;
+    border-radius: 10px;
+    padding: 10px;
+    color: #fff;
+  }
+  @media (max-width: 760px) {
+    .layout {
+      flex-direction: column;
+      padding: 12px;
+    }
+    nav.sidebar {
+      width: 100%;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+    .search-bar {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-square" aria-label="Tiki Tiki Logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+      </svg>
+    </div>
+    <span>Tiki Tiki</span>
+  </div>
+
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Search videos..." />
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-emoji btn-upload" id="openUploadBtn">
+      <span>📤</span>
+      <span>Upload</span>
+    </button>
+    <button class="btn-emoji" id="profileBtn" title="Profile">🧑</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <button class="nav-item active" data-filter="all"><span>🏠</span> Home Feed</button>
+    <button class="nav-item" data-filter="liked"><span>❤️</span> Liked Videos</button>
+    <button class="nav-item" data-filter="mine"><span>🎬</span> My Uploads</button>
+  </nav>
+
+  <main class="feed" id="videoFeed"></main>
+</div>
+
+<!-- Upload Video Modal -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <h2>
+      <span>📤 Create & Upload Video</span>
+      <button class="ctrl-btn" id="closeUploadBtn">✖️</button>
+    </h2>
+    <div class="form-group">
+      <label for="videoFileInput">Select Video File (MP4, WebM, MOV)</label>
+      <input type="file" id="videoFileInput" accept="video/*" />
+    </div>
+    <div class="form-group">
+      <label for="videoTitleInput">Video Caption / Title</label>
+      <input type="text" id="videoTitleInput" placeholder="Describe your video..." />
+    </div>
+    <button class="btn-emoji btn-upload" style="width:100%; justify-content:center;" id="publishVideoBtn">
+      <span>🚀</span>
+      <span>Post to Tiki Tiki</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Built-in animated GIF presets rendered self-contained on HTML5 Canvas (zero external URLs)
+  const GIF_PRESETS = [
+    { id: "party", label: "🎉 Party Vibes", bg: "#2b1055", fg: "#ff2a85", emoji: "🎉" },
+    { id: "fire", label: "🔥 Lit!", bg: "#3b0d0c", fg: "#ff6b3d", emoji: "🔥" },
+    { id: "laugh", label: "😂 Haha!", bg: "#102a43", fg: "#ffd166", emoji: "😂" },
+    { id: "love", label: "💖 Love It", bg: "#3d0c2e", fg: "#ff758f", emoji: "💖" },
+    { id: "clap", label: "👏 Bravo", bg: "#0f2e24", fg: "#06d6a0", emoji: "👏" },
+    { id: "mindblown", label: "🤯 Woah", bg: "#1e1b4b", fg: "#38bdf8", emoji: "🤯" }
+  ];
+
+  const videos = [
+    {
+      id: 1,
+      author: "@groove_maker",
+      avatar: "🎧",
+      title: "Late night beat loop session 🎶",
+      src: null,
+      demoStyle: "bars",
+      likes: 42,
+      liked: false,
+      isMine: false,
+      comments: [
+        { author: "@sunny_vibes", text: "This rhythm goes hard!", gifId: null },
+        { author: "@pixel_cat", text: "", gifId: "fire" }
+      ]
+    },
+    {
+      id: 2,
+      author: "@neon_runner",
+      avatar: "🛼",
+      title: "Sunset skate wave ✨",
+      src: null,
+      demoStyle: "wave",
+      likes: 19,
+      liked: false,
+      isMine: false,
+      comments: [
+        { author: "@tiki_fan", text: "So smooth!", gifId: "party" }
+      ]
+    }
+  ];
+
+  let activeFilter = "all";
+  let searchQuery = "";
+
+  function animatePresetCanvas(canvas, presetId) {
+    const preset = GIF_PRESETS.find(g => g.id === presetId) || GIF_PRESETS[0];
+    const ctx = canvas.getContext("2d");
+    let frame = 0;
+    function draw() {
+      if (!document.body.contains(canvas)) return;
+      frame++;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = preset.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Animated pulse ring
+      const radius = 14 + Math.sin(frame * 0.15) * 6;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, radius, 0, Math.PI * 2);
+      ctx.fillStyle = preset.fg;
+      ctx.fill();
+
+      // Bouncing emoji
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const offsetY = Math.sin(frame * 0.2) * 5;
+      ctx.fillText(preset.emoji, w / 2, h / 2 + offsetY);
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  function animateDemoVideoCanvas(canvas, style) {
+    const ctx = canvas.getContext("2d");
+    let t = 0;
+    let playing = true;
+    canvas.dataset.playing = "true";
+
+    canvas.togglePlay = () => {
+      playing = !playing;
+      canvas.dataset.playing = playing ? "true" : "false";
+    };
+
+    function render() {
+      if (!document.body.contains(canvas)) return;
+      if (playing) t += 0.05;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = "#09090d";
+      ctx.fillRect(0, 0, w, h);
+
+      if (style === "bars") {
+        const count = 24;
+        const barW = w / count;
+        for (let i = 0; i < count; i++) {
+          const barH = (Math.sin(t * 2 + i * 0.5) * 0.5 + 0.5) * (h * 0.65) + 16;
+          ctx.fillStyle = `hsl(${(i * 12 + t * 40) % 360}, 85%, 60%)`;
+          ctx.fillRect(i * barW + 4, h - barH - 20, barW - 8, barH);
+        }
+      } else {
+        ctx.lineWidth = 4;
+        for (let line = 0; line < 4; line++) {
+          ctx.beginPath();
+          ctx.strokeStyle = `hsl(${290 + line * 25}, 90%, 62%)`;
+          for (let x = 0; x <= w; x += 10) {
+            const y = h / 2 + Math.sin(x * 0.02 + t * 2 + line) * (35 + line * 10);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.font = "600 14px sans-serif";
+      ctx.fillText(playing ? "▶️ Playing Preview" : "⏸️ Paused", 16, 26);
+
+      requestAnimationFrame(render);
+    }
+    render();
+  }
+
+  function renderFeed() {
+    const feed = document.getElementById("videoFeed");
+    feed.innerHTML = "";
+
+    const filtered = videos.filter(v => {
+      if (activeFilter === "liked" && !v.liked) return false;
+      if (activeFilter === "mine" && !v.isMine) return false;
+      if (searchQuery && !v.title.toLowerCase().includes(searchQuery) && !v.author.toLowerCase().includes(searchQuery)) {
+        return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      feed.innerHTML = `<div class="video-card" style="padding:32px; text-align:center; color:#9a9ab0;">📭 No videos found here yet. Click 📤 Upload to add one!</div>`;
+      return;
+    }
+
+    filtered.forEach(video => {
+      const card = document.createElement("article");
+      card.className = "video-card";
+
+      const commentsHtml = video.comments.map((c, idx) => `
+        <div class="comment-item">
+          <div class="comment-author">${c.author}</div>
+          ${c.text ? `<div>${escapeHtml(c.text)}</div>` : ""}
+          ${c.gifId ? `<canvas class="comment-gif-canvas" width="140" height="84" data-gif="${c.gifId}"></canvas>` : ""}
+        </div>
+      `).join("");
+
+      const gifOptionsHtml = GIF_PRESETS.map(g => `
+        <button type="button" class="gif-option" data-vid="${video.id}" data-gif-id="${g.id}">
+          <canvas width="110" height="64" data-gif="${g.id}"></canvas>
+          <div style="font-size:0.78rem;">${g.label}</div>
+        </button>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="video-header">
+          <div class="author-info">
+            <div class="avatar">${video.avatar}</div>
+            <div>
+              <div style="font-weight:700;">${video.author}</div>
+              <div style="font-size:0.78rem; color:#8e8ea4;">Tiki Tiki Creator</div>
+            </div>
+          </div>
+          <span>🎵</span>
+        </div>
+
+        <div class="video-stage">
+          ${video.src
+            ? `<video src="${video.src}" playsinline loop></video>`
+            : `<canvas class="demo-canvas" width="640" height="360"></canvas>`
+          }
+        </div>
+
+        <div class="custom-controls">
+          <div class="controls-left">
+            <button class="ctrl-btn play-toggle" title="Play / Pause">⏯️</button>
+            <button class="ctrl-btn mute-toggle" title="Mute / Unmute">🔊</button>
+          </div>
+          <div class="controls-right">
+            <button class="ctrl-btn speed-toggle" title="Playback Speed">⏩ 1x</button>
+          </div>
+        </div>
+
+        <div class="video-meta">
+          <div class="video-title">${escapeHtml(video.title)}</div>
+          <div class="action-bar">
+            <button class="action-btn like-btn ${video.liked ? "liked" : ""}">
+              <span>❤️</span>
+              <span>${video.likes}</span>
+            </button>
+            <button class="action-btn focus-comment-btn">
+              <span>💬</span>
+              <span>${video.comments.length}</span>
+            </button>
+            <button class="action-btn share-btn">
+              <span>🔗</span>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="comments-panel">
+          <div class="comment-input-row">
+            <input type="text" class="comment-text-input" placeholder="Write a comment..." />
+            <button type="button" class="ctrl-btn toggle-gif-btn" title="Add GIF">🎞️ GIF</button>
+            <button type="button" class="ctrl-btn post-comment-btn" title="Send">📨</button>
+          </div>
+
+          <div class="gif-picker">
+            <div style="font-size:0.8rem; color:#a4a4b8;">Pick an animated GIF reaction:</div>
+            <div class="gif-grid">${gifOptionsHtml}</div>
+          </div>
+
+          <div class="comment-list">${commentsHtml}</div>
+        </div>
+      `;
+
+      feed.appendChild(card);
+
+      // Media setup
+      const vidEl = card.querySelector("video");
+      const canvasEl = card.querySelector("canvas.demo-canvas");
+      const playBtn = card.querySelector(".play-toggle");
+      const muteBtn = card.querySelector(".mute-toggle");
+      const speedBtn = card.querySelector(".speed-toggle");
+      const speeds = [1, 1.5, 2, 0.5];
+      let speedIdx = 0;
+
+      if (vidEl) {
+        vidEl.play().catch(() => {});
+        playBtn.addEventListener("click", () => {
+          if (vidEl.paused) {
+            vidEl.play();
+            playBtn.textContent = "⏸️";
+          } else {
+            vidEl.pause();
+            playBtn.textContent = "▶️";
+          }
+        });
+        muteBtn.addEventListener("click", () => {
+          vidEl.muted = !vidEl.muted;
+          muteBtn.textContent = vidEl.muted ? "🔇" : "🔊";
+        });
+        speedBtn.addEventListener("click", () => {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          vidEl.playbackRate = speeds[speedIdx];
+          speedBtn.textContent = `⏩ ${speeds[speedIdx]}x`;
+        });
+      } else if (canvasEl) {
+        animateDemoVideoCanvas(canvasEl, video.demoStyle);
+        playBtn.addEventListener("click", () => {
+          canvasEl.togglePlay();
+          playBtn.textContent = canvasEl.dataset.playing === "true" ? "⏸️" : "▶️";
+        });
+        muteBtn.addEventListener("click", () => {
+          muteBtn.textContent = muteBtn.textContent === "🔊" ? "🔇" : "🔊";
+        });
+        speedBtn.addEventListener("click", () => {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          speedBtn.textContent = `⏩ ${speeds[speedIdx]}x`;
+        });
+      }
+
+      // Like button (❤️ emoji)
+      card.querySelector(".like-btn").addEventListener("click", () => {
+        video.liked = !video.liked;
+        video.likes += video.liked ? 1 : -1;
+        renderFeed();
+      });
+
+      // Share button
+      const shareBtn = card.querySelector(".share-btn");
+      shareBtn.addEventListener("click", () => {
+        shareBtn.innerHTML = "<span>✅</span><span>Copied!</span>";
+        setTimeout(() => {
+          shareBtn.innerHTML = "<span>🔗</span><span>Share</span>";
+        }, 1500);
+      });
+
+      // Comment input & GIF picker
+      const textInput = card.querySelector(".comment-text-input");
+      const gifPicker = card.querySelector(".gif-picker");
+
+      card.querySelector(".focus-comment-btn").addEventListener("click", () => {
+        textInput.focus();
+      });
+
+      card.querySelector(".toggle-gif-btn").addEventListener("click", () => {
+        gifPicker.classList.toggle("open");
+      });
+
+      const submitComment = (gifId = null) => {
+        const text = textInput.value.trim();
+        if (!text && !gifId) return;
+        video.comments.unshift({
+          author: "@you",
+          text,
+          gifId
+        });
+        renderFeed();
+      };
+
+      card.querySelector(".post-comment-btn").addEventListener("click", () => submitComment(null));
+      textInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitComment(null);
+      });
+
+      card.querySelectorAll(".gif-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          submitComment(btn.dataset.gifId);
+        });
+      });
+
+      // Start all GIF canvases inside this card
+      card.querySelectorAll("canvas[data-gif]").forEach(c => {
+        animatePresetCanvas(c, c.dataset.gif);
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[m]));
+  }
+
+  // Navigation filters
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderFeed();
+    });
+  });
+
+  // Search filter
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    renderFeed();
+  });
+
+  // Upload modal controls
+  const uploadModal = document.getElementById("uploadModal");
+  document.getElementById("openUploadBtn").addEventListener("click", () => {
+    uploadModal.classList.add("open");
+  });
+  document.getElementById("closeUploadBtn").addEventListener("click", () => {
+    uploadModal.classList.remove("open");
+  });
+
+  document.getElementById("publishVideoBtn").addEventListener("click", () => {
+    const fileInput = document.getElementById("videoFileInput");
+    const titleInput = document.getElementById("videoTitleInput");
+    const file = fileInput.files[0];
+    const title = titleInput.value.trim() || (file ? file.name : "My new Tiki Tiki video 🎵");
+
+    if (!file) {
+      alert("Please choose a video file to upload first!");
+      return;
+    }
+
+    const videoUrl = URL.createObjectURL(file);
+    videos.unshift({
+      id: Date.now(),
+      author: "@you",
+      avatar: "🧑",
+      title,
+      src: videoUrl,
+      demoStyle: null,
+      likes: 0,
+      liked: false,
+      isMine: true,
+      comments: []
+    });
+
+    fileInput.value = "";
+    titleInput.value = "";
+    uploadModal.classList.remove("open");
+    renderFeed();
+  });
+
+  renderFeed();
+</script>
+</body>
+</html>
